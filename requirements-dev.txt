@@ -1,0 +1,8 @@
+# Training, evaluation and tests. The deployed app does not need these.
+-r requirements.txt
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch>=2.6
+fastembed>=0.7
+pytest>=8
+matplotlib>=3.9
+markdown-it-py>=3

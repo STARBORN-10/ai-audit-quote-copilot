@@ -1,0 +1,282 @@
+{
+  "size": 98,
+  "fingerprint": {
+    "rules": "6081c3475919dcdf",
+    "decision": "9c12576adb800017",
+    "model": "c9e225ed49764eaa",
+    "test_set": "3506d6a6ee7294be"
+  },
+  "results": {
+    "Always the same class": {
+      "accuracy": 0.143,
+      "macro_f1": 0.036,
+      "interval": [
+        0.082,
+        0.214
+      ]
+    },
+    "Keyword rules only": {
+      "accuracy": 0.633,
+      "macro_f1": 0.655,
+      "interval": [
+        0.541,
+        0.724
+      ]
+    },
+    "Trained model only (TF-IDF + logistic regression)": {
+      "accuracy": 0.827,
+      "macro_f1": 0.818,
+      "interval": [
+        0.745,
+        0.898
+      ]
+    },
+    "Rules + trained model (in the app)": {
+      "accuracy": 0.827,
+      "macro_f1": 0.826,
+      "interval": [
+        0.745,
+        0.898
+      ]
+    }
+  },
+  "handoff": {
+    "automatic_share": 0.847,
+    "automatic_accuracy": 0.916,
+    "mistakes": 17,
+    "mistakes_flagged": 10
+  },
+  "languages": {
+    "english": {
+      "n": 60,
+      "accuracy": 0.783
+    },
+    "hinglish": {
+      "n": 26,
+      "accuracy": 0.923
+    },
+    "hindi": {
+      "n": 12,
+      "accuracy": 0.833
+    }
+  },
+  "labels": [
+    "launch",
+    "business",
+    "pro",
+    "ecommerce",
+    "custom_app",
+    "redesign",
+    "needs_human"
+  ],
+  "confusion": [
+    [
+      13,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      10,
+      0,
+      2,
+      0,
+      1,
+      1
+    ],
+    [
+      1,
+      1,
+      9,
+      1,
+      1,
+      1,
+      0
+    ],
+    [
+      0,
+      1,
+      0,
+      11,
+      0,
+      1,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      13,
+      1,
+      0
+    ],
+    [
+      1,
+      1,
+      0,
+      0,
+      0,
+      12,
+      0
+    ],
+    [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      13
+    ]
+  ],
+  "extraction": {
+    "feature_precision": 0.8,
+    "feature_recall": 0.634,
+    "pages_exact": 0.959,
+    "products_exact": 0.959,
+    "budget_exact": 0.969
+  },
+  "errors": [
+    {
+      "text": "Hello, we are opening a two-chair dental clinic in Nashik next month. Home, treatments and contact is all we want for now. Budget 12k. We may think about online appointments next year but not now.",
+      "expected": "launch",
+      "got": "business",
+      "flagged": true,
+      "decided_by": "rules",
+      "confidence": 0.26
+    },
+    {
+      "text": "We manufacture corrugated boxes in Vapi. Require a company website of 6 pages - home, about, products range, infrastructure, quality, contact. Not selling online, only for buyers to see our capability. Budget is Rs 30,000.",
+      "expected": "business",
+      "got": "ecommerce",
+      "flagged": true,
+      "decided_by": "rules",
+      "confidence": 0.3
+    },
+    {
+      "text": "Hi! I have a physiotherapy clinic in Kochi with 3 doctors. Patients should be able to pick a slot from the website instead of calling the reception all day. Rest of the site can be simple.",
+      "expected": "business",
+      "got": "redesign",
+      "flagged": true,
+      "decided_by": "model",
+      "confidence": 0.23
+    },
+    {
+      "text": "We're a small NGO in Ranchi working on girls' education. Our volunteers should be able to put up news and event updates themselves, and visitors should be able to reach us on WhatsApp. We already run our own facebook ads so no help needed there.",
+      "expected": "business",
+      "got": "needs_human",
+      "flagged": false,
+      "decided_by": "rules",
+      "confidence": 0.16
+    },
+    {
+      "text": "We are a tractor spare parts dealer in Ludhiana. Farmers will visit the site so it should be in Punjabi and English both. About five pages with brands we stock, branches and enquiry form. No online selling.",
+      "expected": "business",
+      "got": "ecommerce",
+      "flagged": true,
+      "decided_by": "rules",
+      "confidence": 0.21
+    },
+    {
+      "text": "Require a website for our engineering college at Belagavi, minimum 15 pages: departments, admissions, placements, facilities, etc. Approved budget Rs. 1.2 lakh. No student login or ERP needed, that is with another vendor.",
+      "expected": "pro",
+      "got": "custom_app",
+      "flagged": false,
+      "decided_by": "both",
+      "confidence": 0.35
+    },
+    {
+      "text": "my competitor's always on top when someone searches packers and movers in pune and i'm on page 4 or not at all. want a new site made properly so that we come up first, whatever seo work is needed include it",
+      "expected": "pro",
+      "got": "launch",
+      "flagged": true,
+      "decided_by": "model",
+      "confidence": 0.27
+    },
+    {
+      "text": "Launching a luxury perfume label in the new year. Before we sell anything we want a jaw dropping brand site, 3D bottle, cinematic movement, that sort of thing. Sales will be through retail stores only.",
+      "expected": "pro",
+      "got": "ecommerce",
+      "flagged": false,
+      "decided_by": "both",
+      "confidence": 0.51
+    },
+    {
+      "text": "Real estate company hai hamari Noida me, 10 page ki website chahiye aur google pe top me aana chahiye flats in noida search karne pe. budget 70 hazar",
+      "expected": "pro",
+      "got": "redesign",
+      "flagged": true,
+      "decided_by": "rules",
+      "confidence": 0.04
+    },
+    {
+      "text": "हमारी ट्रैवल कंपनी हिमाचल में है। ग्यारह पेज की वेबसाइट चाहिए, हर जगह के लिए अलग पेज, और गूगल पर ऊपर आने के लिए पूरा एसईओ भी। बजट 90000 रुपये।",
+      "expected": "pro",
+      "got": "business",
+      "flagged": false,
+      "decided_by": "model",
+      "confidence": 0.48
+    },
+    {
+      "text": "Amazon is eating 30% of my margin on phone covers. I'd rather have customers buy from me directly. What do you suggest and what's the cost?",
+      "expected": "ecommerce",
+      "got": "needs_human",
+      "flagged": false,
+      "decided_by": "model",
+      "confidence": 0.51
+    },
+    {
+      "text": "Bookstore in Kolkata, mostly rare Bengali titles. Looking for a site with five or so regular pages and a section where the 60 books we have can be bought. Shipping by courier, we will handle that.",
+      "expected": "ecommerce",
+      "got": "business",
+      "flagged": true,
+      "decided_by": "model",
+      "confidence": 0.28
+    },
+    {
+      "text": "मैं भागलपुर में सिल्क के दुपट्टे बनाता हूँ। करीब 50 डिज़ाइन हैं जिन्हें अपनी वेबसाइट से सीधे ग्राहकों को बेचना चाहता हूँ। बजट 35 हज़ार है।",
+      "expected": "ecommerce",
+      "got": "redesign",
+      "flagged": false,
+      "decided_by": "model",
+      "confidence": 0.35
+    },
+    {
+      "text": "gym owner here (2 branches, Chandigarh). I want to know at one glance whose membership is expiring, daily attendance and trainer wise collection. the current register is hopeless. don't need a public website",
+      "expected": "custom_app",
+      "got": "redesign",
+      "flagged": true,
+      "decided_by": "model",
+      "confidence": 0.29
+    },
+    {
+      "text": "Hi, my restaurant's site takes like 15 seconds to load and people leave. can you fix it up and make it look nicer? nothing new to add",
+      "expected": "redesign",
+      "got": "launch",
+      "flagged": false,
+      "decided_by": "model",
+      "confidence": 0.33
+    },
+    {
+      "text": "Humare paas already 4 page ki website hai catering business ki. design acha nahi lagta aur slow bhi hai. usi ko sudharna hai, nayi nahi banwani",
+      "expected": "redesign",
+      "got": "business",
+      "flagged": true,
+      "decided_by": "rules",
+      "confidence": 0.08
+    },
+    {
+      "text": "We send fee reminders to 900 parents by hand every month. We want WhatsApp to send those messages automatically and reply to common questions. No website required.",
+      "expected": "needs_human",
+      "got": "business",
+      "flagged": true,
+      "decided_by": "model",
+      "confidence": 0.23
+    }
+  ]
+}

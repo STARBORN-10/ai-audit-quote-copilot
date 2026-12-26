@@ -1,0 +1,19 @@
+[theme]
+base = "light"
+primaryColor = "#0b5d5e"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#eff5f4"
+textColor = "#17302f"
+borderColor = "#cddcda"
+font = "Hind:https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&display=swap, sans-serif"
+baseRadius = "6px"
+showWidgetBorder = true
+
+[server]
+maxUploadSize = 5
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false

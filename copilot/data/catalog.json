@@ -1,0 +1,76 @@
+{
+  "source_url": "https://cynbit.in/website-development",
+  "captured_on": "2026-12-27",
+  "currency": "INR",
+  "offer": {
+    "valid_until": "2027-01-31",
+    "slots": 10,
+    "note": "Launch prices apply to the first 10 confirmed projects, or until 31 January 2027, whichever comes first."
+  },
+  "packages": {
+    "launch": {
+      "name": "Launch Website", "offer_price": 4999, "regular_price": 9999, "open_ended": false,
+      "max_pages": 3, "max_products": 0,
+      "includes": ["Up to 3 website pages", "Responsive mobile-first design", "Basic customised UI/UX", "Contact form and WhatsApp integration", "Basic on-page SEO setup"],
+      "covers": ["whatsapp_chat"]
+    },
+    "business": {
+      "name": "Business Website", "offer_price": 9999, "regular_price": 17999, "open_ended": false,
+      "max_pages": 7, "max_products": 0,
+      "includes": ["Up to 7 website pages", "Customised UI/UX and responsive design", "Contact form, WhatsApp and basic integrations", "Basic on-page SEO and analytics setup", "Optional CMS integration"],
+      "covers": ["whatsapp_chat", "analytics", "booking", "cms_blog"]
+    },
+    "pro": {
+      "name": "Business Pro", "offer_price": 19999, "regular_price": 29999, "open_ended": false,
+      "max_pages": 12, "max_products": 0,
+      "includes": ["Up to 12 website pages", "Premium customised UI/UX and advanced animations", "CMS integration and advanced SEO", "Analytics, WhatsApp and contact form", "Advanced third-party integrations"],
+      "covers": ["whatsapp_chat", "analytics", "booking", "cms_blog", "advanced_seo", "animations", "third_party_integration"]
+    },
+    "ecommerce": {
+      "name": "E-commerce Website", "offer_price": 24999, "regular_price": 39999, "open_ended": false,
+      "max_pages": null, "max_products": 25,
+      "includes": ["Up to 25 initial products", "Product catalogue, shopping cart and checkout", "Payment gateway integration", "Order management and admin access", "Responsive design and basic SEO"],
+      "covers": ["online_store", "online_payment"]
+    },
+    "custom_app": {
+      "name": "Custom Web Application", "offer_price": 35000, "regular_price": 59999, "open_ended": true,
+      "max_pages": null, "max_products": null,
+      "includes": ["Custom frontend and backend", "Database integration", "User authentication", "Admin dashboard", "API integrations", "Custom business workflows", "Deployment and documentation"],
+      "covers": ["user_login", "admin_dashboard", "custom_workflow", "advanced_api", "third_party_integration", "analytics"]
+    },
+    "redesign": {
+      "name": "Website redesign", "offer_price": 4999, "regular_price": 4999, "open_ended": true,
+      "max_pages": null, "max_products": null,
+      "includes": ["Redesign of the existing website, scoped after requirement assessment"],
+      "covers": []
+    }
+  },
+  "addons": {
+    "extra_page": {"name": "Additional website page", "low": 750, "high": 1500, "open_ended": false},
+    "landing_page": {"name": "Landing page", "low": 2999, "high": 2999, "open_ended": false},
+    "cms_blog": {"name": "Blog/CMS integration", "low": 2999, "high": null, "open_ended": true},
+    "online_payment": {"name": "Payment gateway integration", "low": 2499, "high": null, "open_ended": true},
+    "whatsapp_automation": {"name": "WhatsApp automation", "low": 2999, "high": null, "open_ended": true},
+    "advanced_api": {"name": "Advanced API integration", "low": null, "high": null, "open_ended": true},
+    "migration": {"name": "Website migration", "low": 1999, "high": null, "open_ended": true}
+  },
+  "care_plans": {
+    "basic": {"name": "Basic Care", "monthly": 499, "scope": "Backups and basic monitoring"},
+    "growth": {"name": "Growth Care", "monthly": 999, "scope": "Updates, backups and minor changes"},
+    "priority": {"name": "Priority Care", "monthly": 1999, "scope": "Priority support and maintenance"}
+  },
+  "milestones": [
+    {"share": 50, "when": "Project confirmation"},
+    {"share": 30, "when": "Design approval or development milestone"},
+    {"share": 20, "when": "Before final deployment and handover"}
+  ],
+  "terms": [
+    "GST is extra, as applicable.",
+    "Domain and hosting charges are extra unless included in writing.",
+    "Includes two consolidated design revision rounds.",
+    "Includes one defined post-launch bug-fix warranty.",
+    "Requirements outside the agreed scope are charged separately.",
+    "Final quotation is subject to requirement assessment."
+  ],
+  "ecommerce_note": "Payment gateway transaction charges and third-party subscriptions are separate."
+}

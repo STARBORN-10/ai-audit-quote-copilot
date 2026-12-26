@@ -1,0 +1,8 @@
+{
+  "answerable": 19,
+  "tfidf_top1": 0.842,
+  "embedding_top1": 0.947,
+  "in_app_correct": 0.842,
+  "unrelated": 4,
+  "unrelated_left_blank": 3
+}

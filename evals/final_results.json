@@ -1,0 +1,194 @@
+{
+  "size": 98,
+  "fingerprint": {
+    "rules": "b8fb279eb3ffca8a",
+    "decision": "72a15fdb60393c0a",
+    "model": "41561b85c24a0f01",
+    "test_set": "62efb3da0b22e69d"
+  },
+  "results": {
+    "Always the same class": {
+      "accuracy": 0.143,
+      "macro_f1": 0.036,
+      "interval": [
+        0.082,
+        0.214
+      ]
+    },
+    "Keyword rules only": {
+      "accuracy": 0.786,
+      "macro_f1": 0.804,
+      "interval": [
+        0.704,
+        0.867
+      ]
+    },
+    "Trained model only (TF-IDF + logistic regression)": {
+      "accuracy": 0.939,
+      "macro_f1": 0.939,
+      "interval": [
+        0.888,
+        0.98
+      ]
+    },
+    "Rules + trained model (in the app)": {
+      "accuracy": 0.939,
+      "macro_f1": 0.939,
+      "interval": [
+        0.888,
+        0.98
+      ]
+    }
+  },
+  "handoff": {
+    "automatic_share": 0.918,
+    "automatic_accuracy": 0.989,
+    "mistakes": 6,
+    "mistakes_flagged": 5
+  },
+  "languages": {
+    "english": {
+      "n": 60,
+      "accuracy": 0.95
+    },
+    "hinglish": {
+      "n": 26,
+      "accuracy": 0.962
+    },
+    "hindi": {
+      "n": 12,
+      "accuracy": 0.833
+    }
+  },
+  "labels": [
+    "launch",
+    "business",
+    "pro",
+    "ecommerce",
+    "custom_app",
+    "redesign",
+    "needs_human"
+  ],
+  "confusion": [
+    [
+      12,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2
+    ],
+    [
+      1,
+      12,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      14,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      14,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      14,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      14,
+      0
+    ],
+    [
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      12
+    ]
+  ],
+  "extraction": {
+    "feature_precision": 0.874,
+    "feature_recall": 0.76,
+    "pages_exact": 0.98,
+    "products_exact": 0.969,
+    "budget_exact": 0.98
+  },
+  "errors": [
+    {
+      "text": "I'm a freelance makeup artist, all my work is on Instagram right now and I also run a few insta ads myself, that part is fine. What I am missing is a simple online portfolio I can share with brides.",
+      "expected": "launch",
+      "got": "needs_human",
+      "flagged": true,
+      "decided_by": "rules",
+      "confidence": 0.08
+    },
+    {
+      "text": "Namaste, main Jaipur me mehndi artist hu. Mujhe apne designs dikhane ke liye chhota sa portfolio banwana hai, kitna lagega?",
+      "expected": "launch",
+      "got": "needs_human",
+      "flagged": false,
+      "decided_by": "model",
+      "confidence": 0.36
+    },
+    {
+      "text": "Dear Team, Kindly send your quotation for a 7 page corporate website for our civil contracting firm at Visakhapatnam. Contents and photographs shall be provided by us. Our approved budget is INR 30,000. Regards, Admin Department",
+      "expected": "business",
+      "got": "custom_app",
+      "flagged": true,
+      "decided_by": "rules",
+      "confidence": 0.11
+    },
+    {
+      "text": "मैं देहरादून में योग केंद्र चलाती हूँ। मुझे ऐसी वेबसाइट चाहिए जिस पर लोग अपनी क्लास का समय खुद बुक कर सकें।",
+      "expected": "business",
+      "got": "launch",
+      "flagged": true,
+      "decided_by": "model",
+      "confidence": 0.31
+    },
+    {
+      "text": "is this the number for gas cylinder booking?? mine has not come since 5 days",
+      "expected": "needs_human",
+      "got": "launch",
+      "flagged": true,
+      "decided_by": "model",
+      "confidence": 0.23
+    },
+    {
+      "text": "क्या आप ऐसा एआई सिस्टम बना सकते हैं जो हमारे ऑफिस में आने वाली फोन कॉल का जवाब अपने आप दे और जानकारी नोट कर ले?",
+      "expected": "needs_human",
+      "got": "custom_app",
+      "flagged": true,
+      "decided_by": "rules",
+      "confidence": 0.21
+    }
+  ]
+}
