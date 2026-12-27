@@ -43,7 +43,7 @@ def saved_page(name: str) -> dict:
 
 def go(mode: str | None) -> None:
     """Open a screen. `None` is the start screen."""
-    st.session_state.update(mode=mode, result=None, problem=None)
+    st.session_state.update(mode=mode, result=None, problem=None, heard=None)
     if mode is None:
         st.session_state.update(answers={}, style=None)
 

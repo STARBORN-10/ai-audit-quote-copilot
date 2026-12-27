@@ -29,6 +29,26 @@ def quote_page():
     return AppTest.from_file(str(ROOT / "views" / "quote.py"), default_timeout=60).run()
 
 
+def test_start_page_shows_both_choices_and_loads_nothing_from_outside():
+    app = quote_page()
+    assert not app.exception and "See your new website" in html(app)
+    assert {"Start my new website", "Check my website"} <= {b.label for b in app.button}
+    assert not any("http" in (ROOT / "ui" / name).read_text(encoding="utf-8") for name in ("opening.js", "cards.js"))
+
+
+def test_start_page_cards_show_what_the_app_really_finds_and_charges():
+    from copilot.pipeline import run
+    from ui.forms import EXAMPLES, SAMPLES, saved_page
+    page = html(quote_page())
+    for label, _, text in SAMPLES:
+        quote = run(text, use_ai=False).quote
+        assert f">{label}</button>" in page and f"<span>{quote.package_name}</span><b>{quote.total_label}</b>" in page
+    old = run(EXAMPLES["Old shop website"][0], saved_page("demo_shop"), use_ai=False)
+    failed = sum(not e.passed for e in old.audit.evidence)
+    assert f"{failed} of {len(old.audit.evidence)} checks need work" in page and f"<span>New website</span><b>{old.rebuild.total_label}</b>" in page
+    assert page.count('class="fault"') == 2  # both named, each at the spot the browser measured
+
+
 def test_one_click_example_gives_a_quote():
     app = click(quote_page(), "Store on a small budget")
     assert not app.exception

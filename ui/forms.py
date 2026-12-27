@@ -14,7 +14,9 @@ from copilot.pipeline import MAX_INQUIRY, read_pdf, run
 from copilot.scope import motion
 
 from . import parts
+from .opening import cards, opening
 from .state import EXAMPLES, ROOT, fetch_style, go, keep, remember, saved_page, submit
+from .voice import voice
 
 KIND_BY_LABEL = {k.label: key for key, k in KINDS.items()}
 NEW = ("kind", "name", "trade", "goals", "products", "size", "feel", "liked", "budget", "when", "words")
@@ -39,20 +41,42 @@ def back() -> None:
 
 
 # ---------- start ----------
+SAMPLES = [("Saree shop", Brief("Gulmohar Sarees", "fashion", frozenset({"online_store", "whatsapp_chat"})), "I need an online store for my saree shop with a WhatsApp button"),
+           ("Bakery", Brief("Kesar Bakery", "food", frozenset({"online_store"})), "I need an online store for my bakery"),
+           ("Clinic", Brief("Aarogya Clinic", "health", frozenset({"booking"})), "I need a website for my clinic with online appointment booking"),
+           ("Interior studio", Brief("Studio Aangan", "build", frozenset({"animations"})), "I need a website for my interior design studio with 3D animation")]
+
+# Short names for the faults marked on the start page.
+FAULTS = {"Some text is too faint to read": "Text too faint to read", "Images have no description": "Images not described"}
+
+
 @st.cache_data(show_spinner=False)
 def art_new() -> str:
-    samples = [Brief("Gulmohar Sarees", "fashion", frozenset({"online_store", "whatsapp_chat"})), Brief("Kesar Bakery", "food", frozenset({"online_store"})),
-               Brief("Aarogya Clinic", "health", frozenset({"booking", "multilingual"})), Brief("Studio Aangan", "build", frozenset({"animations"}))]
-    slides = "".join(f'<div class="slide" style="--n:{n}">{homepage(b, f"h{n}")}</div>' for n, b in enumerate(samples))
-    return parts.wrap(f'<div role="img" aria-label="Sample designs for four made-up businesses">{parts.browser(slides, "yourbusiness.in", "crop reel")}</div>')
+    """Four sample businesses. Each price comes from the same steps a real client goes through."""
+    chips, slides, phones, prices = [], [], [], []
+    for n, (label, brief, text) in enumerate(SAMPLES):
+        quote, first = run(text, use_ai=False).quote, n == 0
+        on = " on" if first else ""
+        chips.append(f'<button type="button" data-n="{n}" aria-pressed="{str(first).lower()}">{label}</button>')
+        slides.append(f'<div class="slide{on}" data-n="{n}">{homepage(brief, f"h{n}")}</div>')
+        phones.append(f'<div class="slide{on}" data-n="{n}">{homepage(brief, f"q{n}", phone=True)}</div>')
+        prices.append(f'<div class="fee{on}" data-n="{n}"><span>{quote.package_name}</span><b>{quote.total_label}</b></div>')
+    return parts.wrap(f'<div class="try"><div class="picks" role="group" aria-label="Show a sample for">{"".join(chips)}</div><div class="show">{parts.browser("".join(slides), "yourbusiness.in", "crop reel")}'
+                      f'<div class="mini" aria-hidden="true"><div class="screen">{"".join(phones)}</div></div><div class="fees">{"".join(prices)}</div></div></div>')
 
 
 @st.cache_data(show_spinner=False)
 def art_upgrade() -> str:
+    """The demo shop as the app really judges it: the same faults, design and price as in the finished example."""
     page = saved_page("demo_shop")
-    after = homepage(Brief("Gulmohar Sarees", "fashion", frozenset({"online_store", "whatsapp_chat"})), "u")
-    inside = f'<img alt="" src="data:image/jpeg;base64,{page["screenshots"]["desktop"]}"><div class="after">{after}</div><i class="wipe"></i>'
-    return parts.wrap(f'<div role="img" aria-label="An old shop website turning into a new design">{parts.browser(inside, "gulmohar-sarees.example", "crop")}</div>')
+    result = run(EXAMPLES["Old shop website"][0], page, use_ai=False)
+    # Named on the picture itself, at the exact place the browser measured them.
+    faults = "".join(f'<b class="fault" style="left:{float(b["x"]):.1f}%;top:{float(b["y"] + min(b["h"], 12) / 2):.1f}%">{FAULTS[result.audit.findings[n - 1].title]}</b>' for n, b in parts.pins(result.audit.findings, result.audit, page, "desktop"))
+    failed, total = sum(not e.passed for e in result.audit.evidence), len(result.audit.evidence)
+    inside = (f'<div class="compare"><div class="before"><img alt="" src="data:image/jpeg;base64,{page["screenshots"]["desktop"]}">{faults}</div><div class="after">{homepage(result.brief, "u")}</div><i class="wipe"></i>'
+              '<input type="range" min="4" max="96" value="50" aria-label="Compare the old website with the new design"></div>')
+    return parts.wrap(f'<div class="versus" data-side="both"><div class="sides"><p class="old"><span>Today</span><b>{failed} of {total} checks need work</b></p><p class="new"><span>New website</span><b>{result.rebuild.total_label}</b></p></div>'
+                      f'{parts.browser(inside, "gulmohar-sarees.example", "crop")}</div>')
 
 
 @st.cache_data(show_spinner=False)
@@ -68,7 +92,7 @@ def how_it_works() -> str:
 
 
 def home() -> None:
-    st.html(parts.wrap('<div class="opening"><h1>See your new website before you pay for it</h1><p>Answer a few easy questions, or show us the website you have. You get a first design, honest advice and a clear price.</p></div>'))
+    opening()
     left, right = st.columns(2, gap="medium")
     with left.container(key="path_new"):
         st.html(parts.wrap('<div class="path"><h2>Build a new website</h2><p>Tell us what you do and watch your homepage take shape.</p></div>'))
@@ -78,6 +102,7 @@ def home() -> None:
         st.html(parts.wrap('<div class="path"><h2>Upgrade my website</h2><p>Paste your link. See what is wrong and what a better one costs.</p></div>'))
         st.button("Check my website", key="go_upgrade", icon=":material/arrow_forward:", icon_position="right", on_click=go, args=("upgrade",), width="stretch")
         st.html(art_upgrade())
+    cards()
     st.space("small")
     with st.container(horizontal=True, vertical_alignment="center", key="examples"):
         st.markdown("**See a finished example**", width="content")
@@ -119,7 +144,8 @@ def new_form() -> None:
     left, right = st.columns([6, 7], gap="large")
     with left:
         st.title("Build a new website")
-        st.html(parts.wrap('<p class="lede">Tap what fits. You can skip anything you are not sure about, and the design changes as you go.</p>'))
+        st.html(parts.wrap('<p class="lede">Say it in your own words, or tap what fits. Skip anything you are not sure about. The design changes as you go.</p>'))
+        voice("new", "words")
         st.button("Fill in an example for me", icon=":material/magic_button:", type="tertiary", on_click=fill_example)
         st.subheader("1. Your business")
         kind = st.pills("What kind of business is it?", list(KIND_BY_LABEL), key="kind", wrap=True)
@@ -187,6 +213,7 @@ def upgrade_form() -> None:
         st.title("Upgrade my website")
         st.html(parts.wrap('<p class="lede">We open your website like a visitor would, on a computer and a phone. Then you see what to fix, a fresh design and the cost.</p>'))
         site = st.text_input("Your website", key="site", placeholder="www.yourbusiness.in", help="Only check websites you own or have permission to review.")
+        voice("upgrade", "up_words")
         fixes = st.pills("What bothers you most? (optional)", list(FIXES), selection_mode="multi", key="fixes", wrap=True)
         a, b = st.columns(2)
         budget = a.number_input("Budget in rupees (optional)", key="up_budget", min_value=500, max_value=10_000_000, value=None, step=1000, placeholder="For example 20000")
@@ -202,7 +229,8 @@ def upgrade_form() -> None:
                 st.rerun()
         st.button("No link at hand? See an old shop website checked", type="tertiary", on_click=open_example, args=("Old shop website",))
     with right:
-        st.html(art_upgrade())
+        st.container(key="sample_upgrade").html(art_upgrade())
+        cards()
         st.caption("Example: a fictional shop, before and after.")
 
 
@@ -221,6 +249,7 @@ def paste_form() -> None:
     left, right = st.columns([6, 5], gap="large")
     with left:
         st.title("Turn a client's message into a quote")
+        voice("paste", "inquiry", MAX_INQUIRY)
         inquiry = st.text_area("Client message", key="inquiry", height=170, max_chars=MAX_INQUIRY, placeholder="Paste what the client wrote, in English, Hindi or Hinglish")
         url = st.text_input("Their current website (optional)", key="website", placeholder="www.clientsite.com", help="Only check sites you have permission to review.")
         upload = st.file_uploader("Brief as PDF (optional)", type="pdf", key=f"brief_{st.session_state.get('runs', 0)}")

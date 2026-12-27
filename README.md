@@ -12,6 +12,8 @@ Made by Soham Wadekar for Cynbit's AI/ML Engineer Intern task. This is a concept
 
 ![Form on the left, live homepage design and price on the right](docs/images/new-website.png)
 
+**Or just say it.** Speak in Hindi, English or Hinglish. The app writes it down, ticks the matching options and updates the design and price. This uses the browser's own speech recognition, so it needs Chrome, Edge or Safari.
+
 **Upgrade a website.** Paste a link. Five agents find what to fix, then you see a new design beside the old page, and the cost of improving it or starting fresh.
 
 ![Numbered problems marked on a screenshot of the website](docs/images/website-check.png)
@@ -58,7 +60,8 @@ ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.co
 3. Choose **Saree shop in Hinglish**. The total is from ₹27,998, and the payment gateway is not charged twice.
 4. In **Upgrade my website**, paste a link and ask for a 3D animation in your own words. The price, the advice and the moving design all follow.
 5. Ask for something unusual, such as "a particle morph in the hero" or "AR try-on". Read **Price**, then ask your own question under **Questions**.
-6. Open **Behind the scenes**, then **Test results**, to see where the system goes wrong.
+6. In **Start my new website**, press **Tap and speak** and say "Meri saree ki dukaan hai, online store chahiye, budget tees hazaar".
+7. Open **Behind the scenes**, then **Test results**, to see where the system goes wrong.
 
 ## How it works
 
@@ -120,4 +123,4 @@ python -m evals.final_test --claude # also score Claude (about 98 paid calls)
 
 ## Credits
 
-Prices and case studies: cynbit.in, captured on 27 December 2026. Built with help from Claude Code, an AI coding assistant.
+Prices and case studies: cynbit.in, captured on 27 December 2026. Built with help from Claude Code, an AI coding assistant. The start page animation is original code, guided by the MotionSites web design skill.

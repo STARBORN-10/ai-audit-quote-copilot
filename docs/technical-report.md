@@ -19,13 +19,14 @@ If a website is given, five agents check it before the draft is written. The app
 | Part | Choice | Why |
 |---|---|---|
 | Reading details | Claude Opus 5.6 with structured output, or built-in rules | Handles mixed languages. Rules keep the app working without a key |
+| Voice input | The browser's speech recognition, then our own Hindi clean-up | No key or cost. Chrome sends the sound to its own service, and this app gets only the text |
 | Choosing a package | TF-IDF, logistic regression and rules | Best result, 0.8 MB, no GPU |
 | Finding a related project | TF-IDF with a list of trade words | Small and good enough for 13 projects |
 | Website measurement | Playwright and Chrome | Measures the page as a visitor sees it |
 | Website review | Five Claude agents and a lead agent | Independent areas that can run at the same time |
 | Homepage design | Code draws it from the business type, chosen features and feel. Claude may write the words | Appears in under a second, and always works |
 | Borrowed look | Chrome reads the colours and lettering style of a website the client likes | Copies no words or pictures. Colours are adjusted until text is readable |
-| App | Streamlit | Quick to test and share |
+| App | Streamlit, with one custom WebGL animation on the start page | Quick to test and share |
 
 ## Data
 
@@ -97,6 +98,10 @@ The Questions tab answers from three sources only: the quote, the price list and
 
 The warning for unknown requests fired on 2 of the 98 test inquiries. I adjusted it while looking at those messages, so real ones will probably cause more false alarms.
 
+## Speaking instead of typing
+
+Chrome writes Hindi speech in Devanagari, English words too, such as "कार्ट" for "cart". It also leaves out full stops. Before this was handled, the rules missed the WhatsApp button and "पंद्रह हजार" as a budget, and one "नहीं चाहिए" could cancel a whole message. The app now restores English words, amounts and sentence breaks, then fills in the form. Known mishearings are corrected too, such as "बकरी" (goat) for "बेकरी" (bakery), and Undo takes back a recording. I tested 59 sentences in natural computer voices, some with noise, through Chrome's real speech service. After three rounds of fixes, 10 of 13 new sentences were fully right the first time. Real people have not tested it yet.
+
 ## Prompts and agents
 
 Each prompt gives the model a role, the material, and what a good answer contains. Replies must fit a fixed schema. **Code then checks what the prompt asks for:**
@@ -120,7 +125,7 @@ Each agent sees only its own measurements. UI/UX also gets two screenshots, and 
 
 ## Testing
 
-183 automated tests cover every published price, both client paths, unusual requests, answers to questions, readable colours in every design, payment sums, Hindi and Hinglish details, private-address blocking, agent failures and PDF output. I also tested the main screens in a real browser, on desktop and phone sizes.
+203 automated tests cover every published price, both client paths, unusual requests, answers to questions, readable colours in every design, payment sums, Hindi and Hinglish details, private-address blocking, agent failures and PDF output. I also tested the main screens in a real browser, on desktop and phone sizes.
 
 ## Execution plan
 
