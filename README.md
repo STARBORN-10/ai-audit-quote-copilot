@@ -4,7 +4,7 @@ Shows a client their new website, what is wrong with the old one, and what it co
 
 Made by Soham Wadekar for Cynbit's AI/ML Engineer Intern task. This is a concept, not an official Cynbit product.
 
-**[Open the live app](https://ai-audit-quote-copilot-soham-wadekar.streamlit.app/)** · [Opportunity report](docs/opportunity-report.pdf) · [Technical report](docs/technical-report.pdf)
+**[Open the live app](https://ai-audit-quote-copilot-soham-wadekar.streamlit.app/)** · [Project report](docs/project-report.pdf) · [Opportunity report](docs/opportunity-report.pdf) · [Technical report](docs/technical-report.pdf)
 
 ![Start screen with two choices: build a new website, or upgrade the current one](docs/images/start.png)
 
