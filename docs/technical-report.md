@@ -100,7 +100,7 @@ The warning for unknown requests fired on 2 of the 98 test inquiries. I adjusted
 
 ## Speaking instead of typing
 
-Chrome writes Hindi speech in Devanagari, English words too, such as "कार्ट" for "cart". It also leaves out full stops. Before this was handled, the rules missed the WhatsApp button and "पंद्रह हजार" as a budget, and one "नहीं चाहिए" could cancel a whole message. The app now restores English words, amounts and sentence breaks, then fills in the form. Known mishearings are corrected too, such as "बकरी" (goat) for "बेकरी" (bakery), and Undo takes back a recording. I tested 59 sentences in natural computer voices, some with noise, through Chrome's real speech service. After three rounds of fixes, 10 of 13 new sentences were fully right the first time. Real people have not tested it yet.
+Chrome writes Hindi speech in Devanagari, English words too, such as "कार्ट" for "cart". It also leaves out full stops. Before this was handled, the rules missed the WhatsApp button and "पंद्रह हजार" as a budget, and one "नहीं चाहिए" could cancel a whole message. The app now restores English words, amounts and sentence breaks, then fills in the form. Typed requests fill it in the same way. Known mishearings are corrected too, such as "बकरी" (goat) for "बेकरी" (bakery), and Undo takes back a recording. I tested 59 sentences in natural computer voices, some with noise, through Chrome's real speech service. After three rounds of fixes, 10 of 13 new sentences were fully right the first time. Real people have not tested it yet.
 
 ## Prompts and agents
 
@@ -125,7 +125,7 @@ Each agent sees only its own measurements. UI/UX also gets two screenshots, and 
 
 ## Testing
 
-203 automated tests cover every published price, both client paths, unusual requests, answers to questions, readable colours in every design, payment sums, Hindi and Hinglish details, private-address blocking, agent failures and PDF output. I also tested the main screens in a real browser, on desktop and phone sizes.
+205 automated tests cover every published price, both client paths, unusual requests, answers to questions, readable colours in every design, payment sums, Hindi and Hinglish details, private-address blocking, agent failures and PDF output. I also tested the main screens in a real browser, on desktop and phone sizes.
 
 ## Execution plan
 

@@ -89,3 +89,26 @@ def test_small_talk_fills_in_nothing():
 
 def test_microphone_code_loads_nothing_from_outside():
     assert "http" not in (Path(__file__).parent.parent / "ui" / "voice.js").read_text(encoding="utf-8")
+
+
+def test_typed_words_fill_the_form_and_stay_as_written(monkeypatch):
+    import ui.voice as voice
+    state = {}
+    monkeypatch.setattr(voice.st, "session_state", state)
+    wrote = "I run a bakery in Jaipur. I want to sell cakes online, with a WhatsApp button. My budget is 25,000."
+    voice.fill("new", {"text": wrote, "typed": True}, "words")
+    assert state["words"] == wrote and state["heard"]["typed"]
+    assert state["kind"] == "Food and bakery" and state["budget"] == 25000
+    assert {"Sell products online", "WhatsApp button"} <= set(state["goals"])
+    voice.undo()
+    assert not state["words"] and not state["goals"] and not state["budget"]
+    voice.fill("upgrade", {"text": voice.EXAMPLES["upgrade"], "typed": True}, "up_words")
+    assert {"Look modern", "Load faster", "Work better on phones", "Take bookings"} <= set(state["fixes"])
+
+
+def test_typed_words_are_not_corrected_like_speech(monkeypatch):
+    import ui.voice as voice
+    state = {}
+    monkeypatch.setattr(voice.st, "session_state", state)
+    voice.fill("new", {"text": "We need a block of flats page", "typed": True}, "words")
+    assert state["words"] == "We need a block of flats page"

@@ -144,7 +144,7 @@ def new_form() -> None:
     left, right = st.columns([6, 7], gap="large")
     with left:
         st.title("Build a new website")
-        st.html(parts.wrap('<p class="lede">Say it in your own words, or tap what fits. Skip anything you are not sure about. The design changes as you go.</p>'))
+        st.html(parts.wrap('<p class="lede">Type it, say it, or tap what fits. Skip anything you are not sure about. The design changes as you go.</p>'))
         voice("new", "words")
         st.button("Fill in an example for me", icon=":material/magic_button:", type="tertiary", on_click=fill_example)
         st.subheader("1. Your business")

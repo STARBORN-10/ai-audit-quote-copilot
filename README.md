@@ -4,7 +4,7 @@ Shows a client their new website, what is wrong with the old one, and what it co
 
 Made by Soham Wadekar for Cynbit's AI/ML Engineer Intern task. This is a concept, not an official Cynbit product.
 
-[Opportunity report](docs/opportunity-report.pdf) · [Technical report](docs/technical-report.pdf)
+**[Open the live app](https://ai-audit-quote-copilot-soham-wadekar.streamlit.app/)** · [Opportunity report](docs/opportunity-report.pdf) · [Technical report](docs/technical-report.pdf)
 
 ![Start screen with two choices: build a new website, or upgrade the current one](docs/images/start.png)
 
@@ -12,7 +12,7 @@ Made by Soham Wadekar for Cynbit's AI/ML Engineer Intern task. This is a concept
 
 ![Form on the left, live homepage design and price on the right](docs/images/new-website.png)
 
-**Or just say it.** Speak in Hindi, English or Hinglish. The app writes it down, ticks the matching options and updates the design and price. This uses the browser's own speech recognition, so it needs Chrome, Edge or Safari.
+**Type it or say it.** Describe the website in Hindi, English or Hinglish. The app ticks the matching options and updates the design and price, and Undo takes it back. Speaking uses the browser's own speech recognition, so it needs Chrome, Edge or Safari.
 
 **Upgrade a website.** Paste a link. Five agents find what to fix, then you see a new design beside the old page, and the cost of improving it or starting fresh.
 
@@ -60,7 +60,7 @@ ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.co
 3. Choose **Saree shop in Hinglish**. The total is from ₹27,998, and the payment gateway is not charged twice.
 4. In **Upgrade my website**, paste a link and ask for a 3D animation in your own words. The price, the advice and the moving design all follow.
 5. Ask for something unusual, such as "a particle morph in the hero" or "AR try-on". Read **Price**, then ask your own question under **Questions**.
-6. In **Start my new website**, press **Tap and speak** and say "Meri saree ki dukaan hai, online store chahiye, budget tees hazaar".
+6. In **Start my new website**, type or say "Meri saree ki dukaan hai, online store chahiye, budget tees hazaar".
 7. Open **Behind the scenes**, then **Test results**, to see where the system goes wrong.
 
 ## How it works

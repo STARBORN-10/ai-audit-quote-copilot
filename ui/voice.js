@@ -1,4 +1,4 @@
-// Speak instead of typing. The browser's own speech recognition writes the words; the finished text goes to the form.
+// Type or speak. Typed words go to the form as they are. For speech, the browser's own speech recognition writes the words; the finished text goes to the form.
 // Hinglish is heard as Hindi, then written in Roman letters by copilot/speech.py.
 const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
 const HEARS = { hinglish: 'hi-IN', hindi: 'hi-IN', english: 'en-IN' }, LONGEST = 120000, ADDED = 'Added below. Tap again to say more.';
@@ -20,10 +20,16 @@ export default function ({ parentElement, setTriggerValue, data }) {
   const mic = box.querySelector('.mic'), label = mic.querySelector('span'), words = box.querySelector('.words'), tongues = [...box.querySelectorAll('[data-lang]')];
   const idle = label.textContent, say = (text, bad) => { words.textContent = text; words.classList.toggle('bad', !!bad); };
   const hint = words.textContent;
-  box.reset = () => { if (!ear && words.textContent === ADDED) say(hint); }; // after Undo
+  const form = box.querySelector('.typed'), typed = form?.querySelector('textarea');
+  let last = '';
+  box.reset = () => { if (!ear && words.textContent === ADDED) say(hint); if (last) { if (!typed.value) typed.value = last; last = ''; } }; // after Undo
   let lang = 'hinglish', ear = null, text = '', problem = '', timer;
 
   tongues.forEach(b => b.addEventListener('click', () => { if (ear) return; lang = b.dataset.lang; tongues.forEach(x => x.setAttribute('aria-pressed', x === b)); }));
+  const hand = () => { const wrote = typed.value.trim(); if (!wrote) return false; last = wrote; typed.value = ''; box.send({ text: wrote, typed: true }); return true; };
+  form?.addEventListener('submit', e => { e.preventDefault(); if (!hand() && !last) typed.focus(); });
+  typed?.addEventListener('change', hand); // also when the visitor moves on without pressing the button
+  typed?.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); hand(); } });
   if (!Speech) { mic.disabled = true; say('Speaking works in Chrome, Edge and Safari. In this browser, please type below.'); return; }
 
   const listening = on => { box.classList.toggle('on', on); mic.setAttribute('aria-pressed', on); label.textContent = on ? 'Done speaking' : idle; tongues.forEach(b => { b.disabled = on; }); };
