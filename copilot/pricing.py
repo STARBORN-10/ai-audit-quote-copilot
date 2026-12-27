@@ -5,6 +5,7 @@ Every amount comes from data/catalog.json, which mirrors Cynbit's public price l
 from __future__ import annotations
 
 import json
+import re
 from datetime import date
 from functools import lru_cache
 from pathlib import Path
@@ -123,6 +124,16 @@ def _budget_message(req: Requirements, package: str, low: int | None, open_ended
     return f"{gap} {name} ({price}) fits as a smaller first phase."
 
 
+def _deciding_words(req: Requirements, package: str) -> str | None:
+    """The client's words for a request that no cheaper package covers. That is why this package was chosen."""
+    packages = catalog()["packages"]
+    order = ["launch", "business", "pro", "custom_app"]
+    if package not in order[1:]:
+        return None
+    cheaper = {f for name in order[:order.index(package)] for f in packages[name]["covers"]}
+    return next((f.quote for f in req.features if f.feature in packages[package]["covers"] and f.feature not in cheaper), None)
+
+
 def build_quote(req: Requirements, package: str, on: date | None = None, slots_left: bool = True) -> Quote:
     on = on or date.today()
     cat = catalog()
@@ -148,7 +159,7 @@ def build_quote(req: Requirements, package: str, on: date | None = None, slots_l
     items = [LineItem(
         key=package, name=pack["name"], low=price, high=None if pack["open_ended"] else price,
         open_ended=pack["open_ended"], reason="Redesign of the current website" if package == "redesign" else "Smallest package that covers what was asked for",
-        client_words=req.quote_for("online_store") or req.quote_for("redesign") or req.pages_quote or req.products_quote,
+        client_words=req.quote_for("online_store") or req.quote_for("redesign") or _deciding_words(req, package) or req.pages_quote or req.products_quote,
         rule=f"{'Add-on list' if package == 'redesign' else 'Package list'}: {pack['name']}, "
              f"{price_label(price, None if pack['open_ended'] else price, pack['open_ended'])} ({'add-on' if package == 'redesign' else basis} price)")]
 
@@ -209,3 +220,36 @@ def build_quote(req: Requirements, package: str, on: date | None = None, slots_l
         price_basis=basis, milestones=split_milestones(low), needs_review=review, questions=questions[:3],
         alternatives=options, care_plan=care, terms=terms,
         budget_message=_budget_message(req, package, low, open_ended, options, on, slots_left))
+
+
+def not_in_price(req: Requirements, quote: Quote) -> list[str]:
+    """Requested features that this quote neither includes nor charges for."""
+    if quote.package == "needs_human":
+        return []
+    paid = {item.key for item in quote.items}
+    covers = catalog()["packages"][quote.package]["covers"]
+    return [f.feature for f in req.features if f.feature in (*UNPRICED, *UNPRICED_EXTRAS) and f.feature not in covers and f.feature not in paid]
+
+
+def rebuild_quote(req: Requirements, site: dict, on: date | None = None) -> Quote:
+    """Price of replacing the current website with a new one of the same size. `site` comes from audit/style.js."""
+    wanted = req.model_copy(deep=True)
+    wanted.features = [f for f in wanted.features if f.feature != "redesign"]
+    pages, has = wanted.pages or max(int(site.get("pages") or 1), 1), site.get("has") or {}
+    if has.get("online_store") or wanted.wants("online_store"):
+        package = "ecommerce"
+    elif pages > 7 or wanted.wants("animations", "advanced_seo", "third_party_integration"):
+        package = "pro"
+    elif pages > 3 or has.get("cms_blog") or has.get("booking") or wanted.wants("booking", "cms_blog", "analytics"):
+        package = "business"
+    else:
+        package = "launch"
+    limit = catalog()["packages"][package]["max_pages"]
+    wanted.pages = min(pages, limit) if limit else None
+    quote = build_quote(wanted, package, on)
+    found = f"The current homepage links to {pages} page{'s' if pages != 1 else ''}"
+    quote.items[0].reason = f"New website of a similar size. {found}"
+    quote.items[0].client_words = None
+    if limit and pages > limit:
+        quote.needs_review.append(f"{found}, and this package includes {limit}. Agree which pages move to the new website.")
+    return quote

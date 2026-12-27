@@ -8,6 +8,7 @@ from __future__ import annotations
 import re
 
 from .schemas import FeatureRequest, Requirements
+from .scope import find_needs
 
 NUMBER_WORDS = {
     "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
@@ -36,7 +37,7 @@ FEATURE_PATTERNS: dict[str, str] = {
     "whatsapp_chat": r"whatsapp",
     "analytics": r"analytics|track\w*\b[^.]{0,20}visitors?|how many people visit|visitors? ka data|visitor (?:tracking|stats)",
     "advanced_seo": r"advanced seo|(?:heavy|serious|strong|full) seo|rank\w*\b[^.]{0,25}google|google p[ea]r? (?:top|number)|beat\b[^.]{0,20}\bsearch|search engine optimi[sz]ation|google\b[^.]{0,20}\b(?:top|upar|number one|first page)|(?:come|show) up first|\bseo work|(?:गूगल|google)[^।]{0,15}ऊपर|एसईओ|एडवांस SEO",
-    "animations": r"animat\w*|\bmotion\b|scroll effects?|transitions?|cinematic|एनिमेशन",
+    "animations": r"(?:\b3-?d\s+)?animat\w*|\b3-?d\s+(?:motion|effects?|scene|hero|website)|\bmotion\b|scroll effects?|transitions?|cinematic|एनिमेशन",
     "booking": r"\bbook(?:ing)?\b[^.]{0,30}\b(?:appointment|slot|site|request)|appointments?\b|booking request|अपॉइंटमेंट",
     "third_party_integration": r"\bcrm\b|hubspot|salesforce|zoho|mailchimp|third[- ]party|(?:marketing|mailing) tools?",
     "advanced_api": r"\bapis?\b",
@@ -153,6 +154,10 @@ def extract_with_rules(text: str) -> Requirements:
         if (m := pattern.search(asked)) and m[0].strip() in text:
             req.features.append(FeatureRequest(feature=name, quote=m[0].strip()))
     names = {f.feature for f in req.features}
+    for need, quote in find_needs(asked):  # "particle morph" is a request for animation, even without that word
+        if need.feature and need.feature not in names and quote in text:
+            req.features.append(FeatureRequest(feature=need.feature, quote=quote))
+            names.add(need.feature)
     drop: set[str] = set()
     if "whatsapp_automation" in names:
         drop.add("whatsapp_chat")
@@ -171,6 +176,7 @@ def verify_against_text(req: Requirements, text: str) -> tuple[Requirements, lis
     source, dropped = _plain(text), []
     clean = req.model_copy(deep=True)
     clean.features = []
+    clean.other_requests = [words for words in req.other_requests if len(words) > 3 and _plain(words) in source]
     for item in req.features:
         if item.quote and _plain(item.quote) in source:
             clean.features.append(item)

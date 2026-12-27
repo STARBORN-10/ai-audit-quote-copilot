@@ -3,9 +3,10 @@ base = "light"
 primaryColor = "#0b5d5e"
 backgroundColor = "#ffffff"
 secondaryBackgroundColor = "#eff5f4"
-textColor = "#17302f"
+textColor = "#12302f"
 borderColor = "#cddcda"
 font = "Hind:https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&display=swap, sans-serif"
+headingFont = "Anek Latin:https://fonts.googleapis.com/css2?family=Anek+Latin:wght@500..800&display=swap, Hind, sans-serif"
 baseRadius = "6px"
 showWidgetBorder = true
 

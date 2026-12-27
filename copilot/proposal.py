@@ -6,6 +6,7 @@ import re
 from pydantic import BaseModel, Field
 
 from .llm import Claude, LLMUnavailable
+from .pricing import not_in_price
 from .schemas import FEATURE_LABELS, Quote, Requirements
 
 
@@ -52,8 +53,8 @@ def _in_sentence(label: str) -> str:
     return label if label.split()[0] in ("WhatsApp", "AI") else label[0].lower() + label[1:]
 
 
-def template_draft(req: Requirements, quote: Quote, audit=None, case: dict | None = None) -> Draft:
-    who = business_phrase(req.business_type)
+def template_draft(req: Requirements, quote: Quote, audit=None, case: dict | None = None, name: str | None = None) -> Draft:
+    who = name or business_phrase(req.business_type)
     if quote.package == "needs_human":
         return Draft(title="Next steps for your request", summary="Thank you for getting in touch. This request needs a short conversation before we can price it, because it is outside our "
                      "published website packages.", plan=["Short call to understand the goal", "Written scope for you to check", "Custom quote based on that scope"],
@@ -66,15 +67,19 @@ def template_draft(req: Requirements, quote: Quote, audit=None, case: dict | Non
     build = {"ecommerce": "Build the catalogue, cart, checkout and payments", "custom_app": "Build the application in stages, with a review after each one",
              "redesign": "Redesign the pages and fix the problems found in the audit" if audit else "Redesign the pages around what visitors need"}.get(quote.package, "Design and build the pages for phone and computer")
     plan = ["Agree the scope and collect your content", "Design the main screens for your approval", build, "Test on phones and computers, then fix what we find", "Launch and hand over"]
-    return Draft(title=f"{quote.package_name} for {who}", summary=summary, plan=plan, next_step="Confirm the open questions below, and we will send the final quotation.")
+    if req.wants("animations") and "animations" not in not_in_price(req, quote):
+        plan.insert(2, "Show you the moving homepage early, then make it run smoothly on phones")
+    return Draft(title=f"{quote.package_name} for {who}", summary=summary, plan=plan, next_step="Answer the open questions, and we will send the final quotation." if quote.questions else "Tell us you are happy with this, and we will send the final quotation.")
 
 
-def write_draft(req: Requirements, quote: Quote, inquiry: str, audit=None, case: dict | None = None, claude: Claude | None = None) -> tuple[Draft, str]:
+def write_draft(req: Requirements, quote: Quote, inquiry: str, audit=None, case: dict | None = None, claude: Claude | None = None, name: str | None = None) -> tuple[Draft, str]:
     """Return the draft and how it was made: 'claude' or 'template'."""
-    fallback = template_draft(req, quote, audit, case)
+    fallback = template_draft(req, quote, audit, case, name)
     if claude is None or quote.package == "needs_human":
         return fallback, "template"
     scope = [f"Package: {quote.package_name}", f"Included: {'; '.join(quote.included)}", f"Extras: {'; '.join(i.name for i in quote.items[1:]) or 'none'}"]
+    if name:
+        scope.append(f"Business name: {name}")
     if case:
         scope.append(f"Case study: {case['client']}, {case['title']}. {case['solution']}")
     if audit:

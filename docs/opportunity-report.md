@@ -4,7 +4,7 @@ Soham Wadekar · AI/ML Engineer Intern task · December 2026
 
 ## Recommendation
 
-**Build an AI Audit & Quote Copilot.** It reads a client's message, checks their current website, and prepares a proposal at Cynbit's published prices for a team member to approve.
+**Build an AI Audit & Quote Copilot.** A client can see a first design of their new website, or find out what is wrong with the one they have. Either way they get a proposal at Cynbit's published prices, which a team member approves.
 
 It should come first for three reasons. Cynbit's website quote form currently leads to a manual reply. The prices and rules it needs are already public. And once it works, Cynbit can sell the same tool to its own clients.
 
@@ -45,19 +45,19 @@ I found no chatbot, instant quote or proposal tool on the pages I read.
 
 **Today:** a client fills in the form, someone reads it, asks for missing details, picks a package, checks add-ons, writes a proposal and replies.
 
-**With the Copilot:** the draft, price, open questions and website findings are ready in seconds, or in about half a minute with a live website check. The team member's job becomes checking and approving.
+**With the Copilot:** the client sees a homepage design, a price and any website faults in seconds, or in about a minute with a live website check. The draft and open questions are ready for the team. The team member's job becomes checking and approving.
 
 The value depends on numbers only Cynbit has. As an example, with 40 inquiries a month and 45 minutes of work each, cutting that to 10 minutes would free about 23 hours a month. **These are assumptions, not measurements.** A two-week pilot would replace them with real figures.
 
 ## An example on Cynbit's own homepage
 
-The audit ran on cynbit.in on 27 December 2026. The page passed 21 of 28 checks, including all five accessibility checks. It also found useful improvements:
+The audit ran on cynbit.in on 27 December 2026. The page passed 22 of 28 checks, including all five accessibility checks. It also found useful improvements:
 
-- The main content took 4.2 seconds to appear on a phone-sized screen. Google's target is 2.5 seconds [3].
+- The main content took 3.4 seconds to appear on a phone-sized screen. Google's target is 2.5 seconds [3].
 - 13 of 65 buttons and links were smaller than the 24-pixel minimum in WCAG 2.2 [4]. Some may qualify for its spacing exception.
 - There was no WhatsApp chat link, although the packages offer WhatsApp integration to clients.
 
-The speed figure is the median of three loads from one connection. Field data from real visitors would be more reliable.
+The speed figure is the median of three loads from one connection. An earlier run the same day gave 4.2 seconds, so treat it as a rough guide. Field data from real visitors would be more reliable.
 
 ## Risks and how they are handled
 
@@ -74,7 +74,7 @@ The speed figure is the median of three loads from one connection. Field data fr
 1. **Weeks 1 to 2:** run it beside the current process on real inquiries. Nothing goes to clients automatically.
 2. **Weeks 3 to 4:** retrain on the team's corrections. Continue only if at least 95% of its confident choices are right.
 3. **Month 2:** connect it to the website form.
-4. **Month 3:** offer the website audit as a free check that brings in new leads, then package the tool for other agencies.
+4. **Month 3:** put the free website check and design preview on cynbit.in to bring in new leads, then package the tool for other agencies.
 
 ## Sources
 

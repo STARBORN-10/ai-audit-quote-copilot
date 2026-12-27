@@ -88,6 +88,8 @@ class Claude:
         except anthropic.RateLimitError as error:
             raise LLMUnavailable("The AI service is rate limited right now.") from error
         except anthropic.APIStatusError as error:
+            if "credit balance" in str(error).lower():
+                raise LLMUnavailable("The AI credit for this demo has run out.") from error
             raise LLMUnavailable(f"The AI service returned an error ({error.status_code}).") from error
         except anthropic.APIConnectionError as error:
             raise LLMUnavailable("The AI service could not be reached.") from error

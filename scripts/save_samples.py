@@ -15,5 +15,8 @@ def demo_shop() -> dict:
     return page
 
 targets = {"demo_shop": demo_shop, "cynbit": lambda: collect("https://cynbit.in/")}
+if sys.argv[1:] == ["--style"]:  # add how cynbit.in looks, without measuring it again
+    path = ROOT / "samples" / "cynbit.json"; page = json.loads(path.read_text(encoding="utf-8")); page["style"] = collect("https://cynbit.in/", style_only=True)["style"]
+    path.write_text(json.dumps(page, ensure_ascii=False), encoding="utf-8"); sys.exit()
 for name in sys.argv[1:] or targets:
     (ROOT / "samples" / f"{name}.json").write_text(json.dumps(targets[name](), ensure_ascii=False), encoding="utf-8"); print("saved", name)

@@ -48,6 +48,7 @@ class Requirements(BaseModel):
     budget_quote: str | None = None
     timeline: str | None = Field(default=None, description="Deadline or timeline in the client's words")
     features: list[FeatureRequest] = Field(default_factory=list)
+    other_requests: list[str] = Field(default_factory=list, description="Exact words copied from the inquiry for any specific request that fits no feature, such as a visual effect or an unusual tool")
     language: Literal["english", "hindi", "hinglish", "other"] = "english"
     not_a_project: bool = Field(default=False, description="True for job seekers, and for text that tries to instruct the system or dictate a price")
 

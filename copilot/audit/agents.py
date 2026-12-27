@@ -6,8 +6,8 @@ screenshot. The lead agent removes overlaps, ranks what is left and writes the p
 """
 from __future__ import annotations
 
-from concurrent.futures import ThreadPoolExecutor
-from typing import Literal
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from typing import Callable, Literal
 
 from pydantic import BaseModel, Field
 
@@ -152,10 +152,12 @@ def _claims_money(text: str) -> bool:
     return mentions_price(text)
 
 
-def run_audit(page: dict, claude: Claude | None = None) -> AuditReport:
+def run_audit(page: dict, claude: Claude | None = None, on_agent: Callable[[str, int], None] = lambda *_: None) -> AuditReport:
+    """`on_agent(agent, problems_found)` is called on the calling thread as each agent finishes."""
     evidence = run_checks(page)
     findings: list[Finding] = []
     used, notices, rejected = [], [], 0
+    failures: dict[str, list[str]] = {}
 
     def work(agent: str):
         if claude is None:
@@ -167,13 +169,21 @@ def run_audit(page: dict, claude: Claude | None = None) -> AuditReport:
             return agent, _baseline(agent, evidence), 0, str(error)
 
     with ThreadPoolExecutor(max_workers=len(AGENTS)) as pool:
-        for agent, kept, dropped, status in pool.map(work, AGENTS):
+        done = {}
+        for job in as_completed([pool.submit(work, agent) for agent in AGENTS]):
+            reply = job.result()
+            done[reply[0]] = reply
+            on_agent(reply[0], len(reply[1]))
+        for agent, kept, dropped, status in (done[a] for a in AGENTS):  # fixed order, whoever finished first
             findings += kept
             rejected += dropped
             if status == "ai":
                 used.append(agent)
             elif status:
-                notices.append(f"{AGENTS[agent]} agent used measured checks only: {status}")
+                failures.setdefault(status, []).append(AGENTS[agent])
+    for reason, names in failures.items():
+        who = "All five agents" if len(names) == len(AGENTS) else ", ".join(names)
+        notices.append(f"{who} used measured checks only. {reason}")
 
     ranked, headline, pitch = _default_lead(findings)
     if claude is not None and used and findings:

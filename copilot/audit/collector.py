@@ -20,6 +20,7 @@ from . import safety
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 PROBE = (Path(__file__).parent / "probe.js").read_text(encoding="utf-8")
+STYLE = (Path(__file__).parent / "style.js").read_text(encoding="utf-8")
 AGENT = "Mozilla/5.0 (compatible; QuoteCopilotAudit/1.0)"
 DESKTOP, MOBILE = {"width": 1440, "height": 900}, {"width": 390, "height": 844}
 VITALS = """window.__v = {lcp: null, cls: 0};
@@ -68,7 +69,8 @@ def _side_files(context, url: str, allow_private: bool) -> dict:
     return found
 
 
-def collect(url: str, allow_private: bool = False) -> dict:
+def collect(url: str, allow_private: bool = False, style_only: bool = False) -> dict:
+    """Measure a page on a computer and a phone. With `style_only`, just note how it looks on a computer."""
     from playwright.sync_api import Error, TimeoutError, sync_playwright
     if not allow_private:
         url = safety.check(url)
@@ -76,6 +78,8 @@ def collect(url: str, allow_private: bool = False) -> dict:
 
     def guard(route):
         target = route.request.url
+        if style_only and route.request.resource_type in ("image", "media", "font"):
+            return route.abort()  # colours and layout are enough
         if target.startswith(("data:", "blob:")) or allow_private:
             return route.continue_()
         try:
@@ -86,7 +90,7 @@ def collect(url: str, allow_private: bool = False) -> dict:
 
     with sync_playwright() as playwright:
         browser = _launch(playwright)
-        for label, size in (("desktop", DESKTOP), ("mobile", MOBILE)):
+        for label, size in (("desktop", DESKTOP), ("mobile", MOBILE))[: 1 if style_only else 2]:
             phone = label == "mobile"
             context = browser.new_context(viewport=size, is_mobile=phone, has_touch=phone, device_scale_factor=1,
                                           user_agent=None if allow_private else AGENT + (" Mobile" if phone else ""))
@@ -101,15 +105,15 @@ def collect(url: str, allow_private: bool = False) -> dict:
             page.on("response", responses.append)
             page.on("pageerror", lambda _: traffic.update(errors=traffic["errors"] + 1))
             try:
-                reply = page.goto(url, wait_until="load", timeout=30000)
+                reply = page.goto(url, wait_until="domcontentloaded" if style_only else "load", timeout=30000)
             except TimeoutError:
-                raise AuditError("The website took longer than 30 seconds to load.") from None
+                raise AuditError("The website took too long to load.") from None
             except Error:
                 raise AuditError("The website could not be opened.") from None
             if reply is None or reply.status >= 400:
                 raise AuditError(f"The website answered with error {reply.status if reply else 'unknown'}, so there is nothing to audit.")
             try:
-                page.wait_for_load_state("networkidle", timeout=6000)
+                page.wait_for_load_state("networkidle", timeout=2500 if style_only else 6000)
             except TimeoutError:
                 pass
             page.wait_for_timeout(500)
@@ -118,6 +122,8 @@ def collect(url: str, allow_private: bool = False) -> dict:
             vitals = page.evaluate("window.__v")
             timing = page.evaluate("(() => { const n = performance.getEntriesByType('navigation')[0]; return {ttfb: n.responseStart, load: n.loadEventEnd}; })()")
             shot = page.screenshot(type="jpeg", quality=72)
+            if not phone:
+                result["style"] = page.evaluate(STYLE)
             view = page.evaluate(PROBE)
             result["views"][label] = {**view, **traffic, "ttfb_ms": round(timing["ttfb"]), "load_ms": round(timing["load"]),
                                       "lcp_ms": round(vitals["lcp"]) if vitals["lcp"] else None, "cls": round(vitals["cls"], 3)}
@@ -140,19 +146,19 @@ def collect(url: str, allow_private: bool = False) -> dict:
                 raise AuditError("The website redirects to a private network, so the audit was stopped.")
             if label == "desktop":
                 result["final_url"] = page.url
-                result["files"] = _side_files(context, page.url, allow_private)
+                result["files"] = {} if style_only else _side_files(context, page.url, allow_private)
             context.close()
         browser.close()
     return result
 
 
-def collect_isolated(url: str, timeout: int = 110) -> dict:
+def collect_isolated(url: str, timeout: int = 110, style_only: bool = False) -> dict:
     """Run `collect` in a child process with a hard time limit."""
     url = safety.check(url)
     with tempfile.TemporaryDirectory() as folder:
         output = Path(folder) / "page.json"
         try:
-            subprocess.run([sys.executable, "-m", "copilot.audit.collector", url, str(output)], cwd=ROOT, timeout=timeout,
+            subprocess.run([sys.executable, "-m", "copilot.audit.collector", url, str(output), *(["--style-only"] if style_only else [])], cwd=ROOT, timeout=timeout,
                            capture_output=True, check=False)
         except subprocess.TimeoutExpired:
             raise AuditError("The audit took too long and was stopped.") from None
@@ -166,7 +172,7 @@ def collect_isolated(url: str, timeout: int = 110) -> dict:
 
 if __name__ == "__main__":
     try:
-        data = collect(sys.argv[1], allow_private="--allow-private" in sys.argv[3:])
+        data = collect(sys.argv[1], allow_private="--allow-private" in sys.argv[3:], style_only="--style-only" in sys.argv[3:])
     except (AuditError, safety.UnsafeURL) as error:
         data = {"error": str(error)}
     Path(sys.argv[2]).write_text(json.dumps(data), encoding="utf-8")

@@ -24,16 +24,16 @@
   };
   const width = innerWidth, height = innerHeight;
   const leaves = all('body *').filter(el => [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim().length > 1) && visible(el) && !['SCRIPT', 'STYLE', 'NOSCRIPT'].includes(el.tagName));
-  let contrastChecked = 0; const lowContrast = []; let smallText = 0;
+  let contrastChecked = 0; const lowContrast = [], faint = [], tiny = []; let smallText = 0;
   for (const el of leaves) {
     const s = getComputedStyle(el), size = parseFloat(s.fontSize);
-    if (size < 12) smallText++;
+    if (size < 12) { smallText++; tiny.push(el); }
     const fg = parse(s.color), bg = backdrop(el);
     if (!fg || fg[3] < 1 || !bg) continue;
     contrastChecked++;
     const [a, b] = [lum(fg), lum(bg)].sort((x, y) => y - x), ratio = (a + 0.05) / (b + 0.05);
     const large = size >= 24 || (size >= 18.66 && parseInt(s.fontWeight) >= 700);
-    if (ratio < (large ? 3 : 4.5)) lowContrast.push({ text: text(el).slice(0, 50), ratio: +ratio.toFixed(2) });
+    if (ratio < (large ? 3 : 4.5)) { lowContrast.push({ text: text(el).slice(0, 50), ratio: +ratio.toFixed(2) }); faint.push(el); }
   }
   const plain = (el) => { const c = el.cloneNode(true); c.querySelectorAll('[class*=material-symbols],[class*=material-icons],svg,style,script').forEach(n => n.remove()); return (c.textContent || '').replace(/\s+/g, ' ').trim(); };
   const name = (el) => (el.getAttribute('aria-label') || el.getAttribute('title') || plain(el) || el.querySelector('img[alt]')?.alt || (el.getAttribute('aria-labelledby') ? 'x' : '') || el.value || '').trim();
@@ -46,10 +46,15 @@
   const oversized = images.filter(i => i.naturalWidth > 400 && i.naturalWidth > 2 * i.getBoundingClientRect().width * devicePixelRatio);
   const fields = all('input:not([type=hidden]):not([type=submit]):not([type=button]), textarea, select').filter(visible);
   const unlabelled = fields.filter(f => !(f.labels?.length || f.getAttribute('aria-label') || f.getAttribute('aria-labelledby') || f.title));
+  // Where problems sit on the first screen, as percentages, so the app can mark them on the screenshot.
+  const place = (els) => els.map(el => el.getBoundingClientRect()).filter(r => r.width > 0 && r.top >= 0 && r.left >= 0 && r.top < height && r.left < width).slice(0, 4)
+    .map(r => ({ x: +(100 * r.left / width).toFixed(2), y: +(100 * r.top / height).toFixed(2), w: +(100 * Math.min(r.width, width - r.left) / width).toFixed(2), h: +(100 * Math.min(r.height, height - r.top) / height).toFixed(2) }));
+  const boxes = { smallTargets: place(smallTargets), lowContrast: place(faint), smallText: place(tiny), missingAlt: place(images.filter(i => !i.hasAttribute('alt'))),
+    oversized: place(oversized), unlabelled: place(unlabelled), unnamed: place(actions.filter(el => !name(el))) };
   const links = all('a[href]').map(a => a.getAttribute('href') || '');
   const body = text(document.body);
   return {
-    width, height, url: location.href, title: document.title.trim() || null, description: meta('meta[name=description i]'),
+    boxes, width, height, url: location.href, title: document.title.trim() || null, description: meta('meta[name=description i]'),
     canonical: document.querySelector('link[rel=canonical]')?.href || null, robots: meta('meta[name=robots i]'), viewport: meta('meta[name=viewport i]'),
     lang: document.documentElement.lang || null, ogImage: meta('meta[property="og:image"]'),
     h1: all('h1').map(text).filter(Boolean).slice(0, 5), h2: all('h2').map(text).filter(Boolean).slice(0, 12),
